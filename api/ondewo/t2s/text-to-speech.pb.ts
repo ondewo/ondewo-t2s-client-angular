@@ -2261,6 +2261,7 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
     _instance.config = _instance.config || undefined;
     _instance.normalizedText = _instance.normalizedText || '';
     _instance.sampleRate = _instance.sampleRate || 0;
+    _instance.wordTimings = _instance.wordTimings || [];
   }
 
   /**
@@ -2303,6 +2304,22 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
           break;
         case 8:
           _instance.sampleRate = _reader.readFloat();
+          break;
+        case 9:
+          _instance.textStartChar = _reader.readInt32();
+          break;
+        case 10:
+          _instance.textEndChar = _reader.readInt32();
+          break;
+        case 11:
+          const messageInitializer11 = new WordTiming();
+          _reader.readMessage(
+            messageInitializer11,
+            WordTiming.deserializeBinaryFromReader
+          );
+          (_instance.wordTimings = _instance.wordTimings || []).push(
+            messageInitializer11
+          );
           break;
         default:
           _reader.skipField();
@@ -2349,6 +2366,22 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
     if (_instance.sampleRate) {
       _writer.writeFloat(8, _instance.sampleRate);
     }
+    if (
+      _instance.textStartChar !== undefined &&
+      _instance.textStartChar !== null
+    ) {
+      _writer.writeInt32(9, _instance.textStartChar);
+    }
+    if (_instance.textEndChar !== undefined && _instance.textEndChar !== null) {
+      _writer.writeInt32(10, _instance.textEndChar);
+    }
+    if (_instance.wordTimings && _instance.wordTimings.length) {
+      _writer.writeRepeatedMessage(
+        11,
+        _instance.wordTimings as any,
+        WordTiming.serializeBinaryToWriter
+      );
+    }
   }
 
   private _audioUuid: string;
@@ -2359,6 +2392,9 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
   private _config?: RequestConfig;
   private _normalizedText: string;
   private _sampleRate: number;
+  private _textStartChar: number;
+  private _textEndChar: number;
+  private _wordTimings?: WordTiming[];
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -2374,6 +2410,9 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
     this.config = _value.config ? new RequestConfig(_value.config) : undefined;
     this.normalizedText = _value.normalizedText;
     this.sampleRate = _value.sampleRate;
+    this.textStartChar = _value.textStartChar;
+    this.textEndChar = _value.textEndChar;
+    this.wordTimings = (_value.wordTimings || []).map(m => new WordTiming(m));
     StreamingSynthesizeResponse.refineValues(this);
   }
   get audioUuid(): string {
@@ -2424,6 +2463,24 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
   set sampleRate(value: number) {
     this._sampleRate = value;
   }
+  get textStartChar(): number {
+    return this._textStartChar;
+  }
+  set textStartChar(value: number) {
+    this._textStartChar = value;
+  }
+  get textEndChar(): number {
+    return this._textEndChar;
+  }
+  set textEndChar(value: number) {
+    this._textEndChar = value;
+  }
+  get wordTimings(): WordTiming[] | undefined {
+    return this._wordTimings;
+  }
+  set wordTimings(value: WordTiming[] | undefined) {
+    this._wordTimings = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -2447,7 +2504,10 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
       text: this.text,
       config: this.config ? this.config.toObject() : undefined,
       normalizedText: this.normalizedText,
-      sampleRate: this.sampleRate
+      sampleRate: this.sampleRate,
+      textStartChar: this.textStartChar,
+      textEndChar: this.textEndChar,
+      wordTimings: (this.wordTimings || []).map(m => m.toObject())
     };
   }
 
@@ -2475,7 +2535,10 @@ export class StreamingSynthesizeResponse implements GrpcMessage {
       text: this.text,
       config: this.config ? this.config.toProtobufJSON(options) : null,
       normalizedText: this.normalizedText,
-      sampleRate: this.sampleRate
+      sampleRate: this.sampleRate,
+      textStartChar: this.textStartChar,
+      textEndChar: this.textEndChar,
+      wordTimings: (this.wordTimings || []).map(m => m.toProtobufJSON(options))
     };
   }
 }
@@ -2492,6 +2555,9 @@ export module StreamingSynthesizeResponse {
     config?: RequestConfig.AsObject;
     normalizedText: string;
     sampleRate: number;
+    textStartChar: number;
+    textEndChar: number;
+    wordTimings?: WordTiming.AsObject[];
   }
 
   /**
@@ -2506,6 +2572,219 @@ export module StreamingSynthesizeResponse {
     config: RequestConfig.AsProtobufJSON | null;
     normalizedText: string;
     sampleRate: number;
+    textStartChar: number;
+    textEndChar: number;
+    wordTimings: WordTiming.AsProtobufJSON[] | null;
+  }
+}
+
+/**
+ * Message implementation for ondewo.t2s.WordTiming
+ */
+export class WordTiming implements GrpcMessage {
+  static id = 'ondewo.t2s.WordTiming';
+
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource) {
+    const instance = new WordTiming();
+    WordTiming.deserializeBinaryFromReader(instance, new BinaryReader(bytes));
+    return instance;
+  }
+
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: WordTiming) {
+    _instance.word = _instance.word || '';
+    _instance.startTimeInS = _instance.startTimeInS || 0;
+    _instance.endTimeInS = _instance.endTimeInS || 0;
+  }
+
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(
+    _instance: WordTiming,
+    _reader: BinaryReader
+  ) {
+    while (_reader.nextField()) {
+      if (_reader.isEndGroup()) break;
+
+      switch (_reader.getFieldNumber()) {
+        case 1:
+          _instance.word = _reader.readString();
+          break;
+        case 2:
+          _instance.startTimeInS = _reader.readFloat();
+          break;
+        case 3:
+          _instance.endTimeInS = _reader.readFloat();
+          break;
+        case 4:
+          _instance.textStartChar = _reader.readInt32();
+          break;
+        case 5:
+          _instance.textEndChar = _reader.readInt32();
+          break;
+        default:
+          _reader.skipField();
+      }
+    }
+
+    WordTiming.refineValues(_instance);
+  }
+
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(_instance: WordTiming, _writer: BinaryWriter) {
+    if (_instance.word) {
+      _writer.writeString(1, _instance.word);
+    }
+    if (_instance.startTimeInS) {
+      _writer.writeFloat(2, _instance.startTimeInS);
+    }
+    if (_instance.endTimeInS) {
+      _writer.writeFloat(3, _instance.endTimeInS);
+    }
+    if (
+      _instance.textStartChar !== undefined &&
+      _instance.textStartChar !== null
+    ) {
+      _writer.writeInt32(4, _instance.textStartChar);
+    }
+    if (_instance.textEndChar !== undefined && _instance.textEndChar !== null) {
+      _writer.writeInt32(5, _instance.textEndChar);
+    }
+  }
+
+  private _word: string;
+  private _startTimeInS: number;
+  private _endTimeInS: number;
+  private _textStartChar: number;
+  private _textEndChar: number;
+
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of WordTiming to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<WordTiming.AsObject>) {
+    _value = _value || {};
+    this.word = _value.word;
+    this.startTimeInS = _value.startTimeInS;
+    this.endTimeInS = _value.endTimeInS;
+    this.textStartChar = _value.textStartChar;
+    this.textEndChar = _value.textEndChar;
+    WordTiming.refineValues(this);
+  }
+  get word(): string {
+    return this._word;
+  }
+  set word(value: string) {
+    this._word = value;
+  }
+  get startTimeInS(): number {
+    return this._startTimeInS;
+  }
+  set startTimeInS(value: number) {
+    this._startTimeInS = value;
+  }
+  get endTimeInS(): number {
+    return this._endTimeInS;
+  }
+  set endTimeInS(value: number) {
+    this._endTimeInS = value;
+  }
+  get textStartChar(): number {
+    return this._textStartChar;
+  }
+  set textStartChar(value: number) {
+    this._textStartChar = value;
+  }
+  get textEndChar(): number {
+    return this._textEndChar;
+  }
+  set textEndChar(value: number) {
+    this._textEndChar = value;
+  }
+
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary() {
+    const writer = new BinaryWriter();
+    WordTiming.serializeBinaryToWriter(this, writer);
+    return writer.getResultBuffer();
+  }
+
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): WordTiming.AsObject {
+    return {
+      word: this.word,
+      startTimeInS: this.startTimeInS,
+      endTimeInS: this.endTimeInS,
+      textStartChar: this.textStartChar,
+      textEndChar: this.textEndChar
+    };
+  }
+
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON() {
+    return this.toObject();
+  }
+
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(
+    // @ts-ignore
+    options?: ToProtobufJSONOptions
+  ): WordTiming.AsProtobufJSON {
+    return {
+      word: this.word,
+      startTimeInS: this.startTimeInS,
+      endTimeInS: this.endTimeInS,
+      textStartChar: this.textStartChar,
+      textEndChar: this.textEndChar
+    };
+  }
+}
+export module WordTiming {
+  /**
+   * Standard JavaScript object representation for WordTiming
+   */
+  export interface AsObject {
+    word: string;
+    startTimeInS: number;
+    endTimeInS: number;
+    textStartChar: number;
+    textEndChar: number;
+  }
+
+  /**
+   * Protobuf JSON representation for WordTiming
+   */
+  export interface AsProtobufJSON {
+    word: string;
+    startTimeInS: number;
+    endTimeInS: number;
+    textStartChar: number;
+    textEndChar: number;
   }
 }
 

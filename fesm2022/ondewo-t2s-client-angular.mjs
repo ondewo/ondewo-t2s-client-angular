@@ -3,8 +3,7 @@ import { BinaryReader, BinaryWriter } from "google-protobuf";
 import * as googleProtobuf001 from "@ngx-grpc/well-known-types";
 import * as i0 from "@angular/core";
 import { Inject, Injectable, InjectionToken, Optional, inject, makeEnvironmentProviders } from "@angular/core";
-import * as i1 from "@ngx-grpc/core";
-import { GRPC_CLIENT_FACTORY, GRPC_INTERCEPTORS, takeMessages, throwStatusErrors } from "@ngx-grpc/core";
+import { GRPC_CLIENT_FACTORY, GRPC_INTERCEPTORS, GrpcHandler, takeMessages, throwStatusErrors } from "@ngx-grpc/core";
 import { HttpClient, HttpErrorResponse, HttpHeaders } from "@angular/common/http";
 import { Observable, catchError, firstValueFrom, from, isObservable, map, of, switchMap, throwError, timeout } from "rxjs";
 var Pcm;
@@ -1082,6 +1081,7 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 		_instance.config = _instance.config || void 0;
 		_instance.normalizedText = _instance.normalizedText || "";
 		_instance.sampleRate = _instance.sampleRate || 0;
+		_instance.wordTimings = _instance.wordTimings || [];
 	}
 	static deserializeBinaryFromReader(_instance, _reader) {
 		while (_reader.nextField()) {
@@ -1112,6 +1112,17 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 				case 8:
 					_instance.sampleRate = _reader.readFloat();
 					break;
+				case 9:
+					_instance.textStartChar = _reader.readInt32();
+					break;
+				case 10:
+					_instance.textEndChar = _reader.readInt32();
+					break;
+				case 11:
+					const messageInitializer11 = new WordTiming();
+					_reader.readMessage(messageInitializer11, WordTiming.deserializeBinaryFromReader);
+					(_instance.wordTimings = _instance.wordTimings || []).push(messageInitializer11);
+					break;
 				default: _reader.skipField();
 			}
 		}
@@ -1126,6 +1137,9 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 		if (_instance.config) _writer.writeMessage(6, _instance.config, RequestConfig.serializeBinaryToWriter);
 		if (_instance.normalizedText) _writer.writeString(7, _instance.normalizedText);
 		if (_instance.sampleRate) _writer.writeFloat(8, _instance.sampleRate);
+		if (_instance.textStartChar !== void 0 && _instance.textStartChar !== null) _writer.writeInt32(9, _instance.textStartChar);
+		if (_instance.textEndChar !== void 0 && _instance.textEndChar !== null) _writer.writeInt32(10, _instance.textEndChar);
+		if (_instance.wordTimings && _instance.wordTimings.length) _writer.writeRepeatedMessage(11, _instance.wordTimings, WordTiming.serializeBinaryToWriter);
 	}
 	_audioUuid;
 	_audio;
@@ -1135,6 +1149,9 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 	_config;
 	_normalizedText;
 	_sampleRate;
+	_textStartChar;
+	_textEndChar;
+	_wordTimings;
 	constructor(_value) {
 		_value = _value || {};
 		this.audioUuid = _value.audioUuid;
@@ -1145,6 +1162,9 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 		this.config = _value.config ? new RequestConfig(_value.config) : void 0;
 		this.normalizedText = _value.normalizedText;
 		this.sampleRate = _value.sampleRate;
+		this.textStartChar = _value.textStartChar;
+		this.textEndChar = _value.textEndChar;
+		this.wordTimings = (_value.wordTimings || []).map((m) => new WordTiming(m));
 		StreamingSynthesizeResponse.refineValues(this);
 	}
 	get audioUuid() {
@@ -1195,6 +1215,24 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 	set sampleRate(value) {
 		this._sampleRate = value;
 	}
+	get textStartChar() {
+		return this._textStartChar;
+	}
+	set textStartChar(value) {
+		this._textStartChar = value;
+	}
+	get textEndChar() {
+		return this._textEndChar;
+	}
+	set textEndChar(value) {
+		this._textEndChar = value;
+	}
+	get wordTimings() {
+		return this._wordTimings;
+	}
+	set wordTimings(value) {
+		this._wordTimings = value;
+	}
 	serializeBinary() {
 		const writer = new BinaryWriter();
 		StreamingSynthesizeResponse.serializeBinaryToWriter(this, writer);
@@ -1209,7 +1247,10 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 			text: this.text,
 			config: this.config ? this.config.toObject() : void 0,
 			normalizedText: this.normalizedText,
-			sampleRate: this.sampleRate
+			sampleRate: this.sampleRate,
+			textStartChar: this.textStartChar,
+			textEndChar: this.textEndChar,
+			wordTimings: (this.wordTimings || []).map((m) => m.toObject())
 		};
 	}
 	toJSON() {
@@ -1224,7 +1265,124 @@ var StreamingSynthesizeResponse = class StreamingSynthesizeResponse {
 			text: this.text,
 			config: this.config ? this.config.toProtobufJSON(options) : null,
 			normalizedText: this.normalizedText,
-			sampleRate: this.sampleRate
+			sampleRate: this.sampleRate,
+			textStartChar: this.textStartChar,
+			textEndChar: this.textEndChar,
+			wordTimings: (this.wordTimings || []).map((m) => m.toProtobufJSON(options))
+		};
+	}
+};
+var WordTiming = class WordTiming {
+	static id = "ondewo.t2s.WordTiming";
+	static deserializeBinary(bytes) {
+		const instance = new WordTiming();
+		WordTiming.deserializeBinaryFromReader(instance, new BinaryReader(bytes));
+		return instance;
+	}
+	static refineValues(_instance) {
+		_instance.word = _instance.word || "";
+		_instance.startTimeInS = _instance.startTimeInS || 0;
+		_instance.endTimeInS = _instance.endTimeInS || 0;
+	}
+	static deserializeBinaryFromReader(_instance, _reader) {
+		while (_reader.nextField()) {
+			if (_reader.isEndGroup()) break;
+			switch (_reader.getFieldNumber()) {
+				case 1:
+					_instance.word = _reader.readString();
+					break;
+				case 2:
+					_instance.startTimeInS = _reader.readFloat();
+					break;
+				case 3:
+					_instance.endTimeInS = _reader.readFloat();
+					break;
+				case 4:
+					_instance.textStartChar = _reader.readInt32();
+					break;
+				case 5:
+					_instance.textEndChar = _reader.readInt32();
+					break;
+				default: _reader.skipField();
+			}
+		}
+		WordTiming.refineValues(_instance);
+	}
+	static serializeBinaryToWriter(_instance, _writer) {
+		if (_instance.word) _writer.writeString(1, _instance.word);
+		if (_instance.startTimeInS) _writer.writeFloat(2, _instance.startTimeInS);
+		if (_instance.endTimeInS) _writer.writeFloat(3, _instance.endTimeInS);
+		if (_instance.textStartChar !== void 0 && _instance.textStartChar !== null) _writer.writeInt32(4, _instance.textStartChar);
+		if (_instance.textEndChar !== void 0 && _instance.textEndChar !== null) _writer.writeInt32(5, _instance.textEndChar);
+	}
+	_word;
+	_startTimeInS;
+	_endTimeInS;
+	_textStartChar;
+	_textEndChar;
+	constructor(_value) {
+		_value = _value || {};
+		this.word = _value.word;
+		this.startTimeInS = _value.startTimeInS;
+		this.endTimeInS = _value.endTimeInS;
+		this.textStartChar = _value.textStartChar;
+		this.textEndChar = _value.textEndChar;
+		WordTiming.refineValues(this);
+	}
+	get word() {
+		return this._word;
+	}
+	set word(value) {
+		this._word = value;
+	}
+	get startTimeInS() {
+		return this._startTimeInS;
+	}
+	set startTimeInS(value) {
+		this._startTimeInS = value;
+	}
+	get endTimeInS() {
+		return this._endTimeInS;
+	}
+	set endTimeInS(value) {
+		this._endTimeInS = value;
+	}
+	get textStartChar() {
+		return this._textStartChar;
+	}
+	set textStartChar(value) {
+		this._textStartChar = value;
+	}
+	get textEndChar() {
+		return this._textEndChar;
+	}
+	set textEndChar(value) {
+		this._textEndChar = value;
+	}
+	serializeBinary() {
+		const writer = new BinaryWriter();
+		WordTiming.serializeBinaryToWriter(this, writer);
+		return writer.getResultBuffer();
+	}
+	toObject() {
+		return {
+			word: this.word,
+			startTimeInS: this.startTimeInS,
+			endTimeInS: this.endTimeInS,
+			textStartChar: this.textStartChar,
+			textEndChar: this.textEndChar
+		};
+	}
+	toJSON() {
+		return this.toObject();
+	}
+	toProtobufJSON(options) {
+		return {
+			word: this.word,
+			startTimeInS: this.startTimeInS,
+			endTimeInS: this.endTimeInS,
+			textStartChar: this.textStartChar,
+			textEndChar: this.textEndChar
 		};
 	}
 };
@@ -6286,7 +6444,7 @@ var Text2SpeechClient = class Text2SpeechClient {
 	}
 	static ɵfac = i0.ɵɵngDeclareFactory({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: Text2SpeechClient,
 		deps: [
@@ -6295,13 +6453,13 @@ var Text2SpeechClient = class Text2SpeechClient {
 				optional: true
 			},
 			{ token: GRPC_CLIENT_FACTORY },
-			{ token: i1.GrpcHandler }
+			{ token: GrpcHandler }
 		],
 		target: i0.ɵɵFactoryTarget.Injectable
 	});
 	static ɵprov = i0.ɵɵngDeclareInjectable({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: Text2SpeechClient,
 		providedIn: "any"
@@ -6309,7 +6467,7 @@ var Text2SpeechClient = class Text2SpeechClient {
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: Text2SpeechClient,
 	decorators: [{
@@ -6331,7 +6489,7 @@ i0.ɵɵngDeclareClassMetadata({
 				args: [GRPC_CLIENT_FACTORY]
 			}]
 		},
-		{ type: i1.GrpcHandler }
+		{ type: GrpcHandler }
 	]
 });
 const TOKEN_PROVIDER = new InjectionToken("ONDEWO_T2S_TOKEN_PROVIDER");
@@ -7038,7 +7196,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 	}
 	static ɵfac = i0.ɵɵngDeclareFactory({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: KeycloakTokenProvider,
 		deps: [],
@@ -7046,7 +7204,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 	});
 	static ɵprov = i0.ɵɵngDeclareInjectable({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: KeycloakTokenProvider,
 		providedIn: "root"
@@ -7054,7 +7212,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: KeycloakTokenProvider,
 	decorators: [{
@@ -7119,7 +7277,7 @@ var AuthGrpcInterceptor = class AuthGrpcInterceptor {
 	}
 	static ɵfac = i0.ɵɵngDeclareFactory({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: AuthGrpcInterceptor,
 		deps: [{ token: TOKEN_PROVIDER }],
@@ -7127,14 +7285,14 @@ var AuthGrpcInterceptor = class AuthGrpcInterceptor {
 	});
 	static ɵprov = i0.ɵɵngDeclareInjectable({
 		minVersion: "12.0.0",
-		version: "22.3.0",
+		version: "22.3.2",
 		ngImport: i0,
 		type: AuthGrpcInterceptor
 	});
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: AuthGrpcInterceptor,
 	decorators: [{ type: Injectable }],
@@ -7218,6 +7376,6 @@ function buildGrpcWebHost(config) {
 function warnInsecure(authority) {
 	console.warn(`ONDEWO gRPC-web: insecure http:// endpoint ${authority}; requests and bearer tokens are sent unencrypted. Use useSecureChannel: true (https://) outside local development.`);
 }
-export { AUTHORIZATION_HEADER, Apodization, AudioFormat, AuthGrpcInterceptor, BEARER_PREFIX, BROWSER_UNSUPPORTED_TLS_FIELDS, BatchSynthesizeRequest, BatchSynthesizeResponse, CONSOLE_KEYCLOAK_LOGGER, Caching, CompositeInference, CreateCustomPhonemizerRequest, CustomPhonemizerProto, DEFAULT_KEYCLOAK_TIMINGS, GLOBAL_KEYCLOAK_SCHEDULER, GRPC_TEXT2_SPEECH_CLIENT_SETTINGS, GlowTTS, GlowTTSTriton, GrpcWebEndpointError, HTTP_TIMEOUT_IN_S, HiFiGan, HiFiGanTriton, KEYCLOAK_TOKEN_PROVIDER_CONFIG, KeycloakAuthenticationError, KeycloakTokenProvider, KeycloakTokenSession, KeycloakTransportError, ListCustomPhonemizerRequest, ListCustomPhonemizerResponse, ListT2sDomainsRequest, ListT2sDomainsResponse, ListT2sLanguagesRequest, ListT2sLanguagesResponse, ListT2sNormalizationPipelinesRequest, ListT2sNormalizationPipelinesResponse, ListT2sPipelinesRequest, ListT2sPipelinesResponse, Logmnse, MAX_ERROR_BODY_CHARS, MAX_REFRESH_RETRY_EXPONENT, MIN_REFRESH_DELAY_IN_S, Map$1 as Map, MbMelganTriton, Mel2Audio, NormalizeTextRequest, NormalizeTextResponse, Pcm, PhonemizerId, Postprocessing, Qwen3TtsBase, Qwen3TtsCustomVoice, REDACTED, REFRESH_RETRY_BASE_DELAY_IN_S, REFRESH_RETRY_MAX_DELAY_IN_S, REFRESH_SKEW_IN_S, RequestConfig, SingleInference, StreamingSynthesizeRequest, StreamingSynthesizeResponse, SynthesizeRequest, SynthesizeResponse, T2SCustomLengthScales, T2SDescription, T2SGetServiceInfoResponse, T2SInference, T2SNormalization, T2sCloudProviderConfig, T2sCloudProviderConfigElevenLabs, T2sCloudProviderConfigGoogle, T2sCloudProviderConfigMicrosoft, T2sCloudServiceAmazon, T2sCloudServiceElevenLabs, T2sCloudServiceGoogle, T2sCloudServiceMicrosoft, T2sPipelineId, TOKEN_PROVIDER, Text2Audio, Text2Mel, Text2SpeechClient, Text2SpeechConfig, UpdateCustomPhonemizerRequest, Vits, VitsTriton, VoiceCloningRequest, VoiceSettings, Wiener, acquireKeycloakTokenSession, authHttpInterceptor, backoffDelayInS, buildBearerValue, buildGrpcWebHost, keycloakSessionRegistryKey, provideOndewoT2sAuth, redactSecret, resolveBearerValue, resolveToken };
+export { AUTHORIZATION_HEADER, Apodization, AudioFormat, AuthGrpcInterceptor, BEARER_PREFIX, BROWSER_UNSUPPORTED_TLS_FIELDS, BatchSynthesizeRequest, BatchSynthesizeResponse, CONSOLE_KEYCLOAK_LOGGER, Caching, CompositeInference, CreateCustomPhonemizerRequest, CustomPhonemizerProto, DEFAULT_KEYCLOAK_TIMINGS, GLOBAL_KEYCLOAK_SCHEDULER, GRPC_TEXT2_SPEECH_CLIENT_SETTINGS, GlowTTS, GlowTTSTriton, GrpcWebEndpointError, HTTP_TIMEOUT_IN_S, HiFiGan, HiFiGanTriton, KEYCLOAK_TOKEN_PROVIDER_CONFIG, KeycloakAuthenticationError, KeycloakTokenProvider, KeycloakTokenSession, KeycloakTransportError, ListCustomPhonemizerRequest, ListCustomPhonemizerResponse, ListT2sDomainsRequest, ListT2sDomainsResponse, ListT2sLanguagesRequest, ListT2sLanguagesResponse, ListT2sNormalizationPipelinesRequest, ListT2sNormalizationPipelinesResponse, ListT2sPipelinesRequest, ListT2sPipelinesResponse, Logmnse, MAX_ERROR_BODY_CHARS, MAX_REFRESH_RETRY_EXPONENT, MIN_REFRESH_DELAY_IN_S, Map$1 as Map, MbMelganTriton, Mel2Audio, NormalizeTextRequest, NormalizeTextResponse, Pcm, PhonemizerId, Postprocessing, Qwen3TtsBase, Qwen3TtsCustomVoice, REDACTED, REFRESH_RETRY_BASE_DELAY_IN_S, REFRESH_RETRY_MAX_DELAY_IN_S, REFRESH_SKEW_IN_S, RequestConfig, SingleInference, StreamingSynthesizeRequest, StreamingSynthesizeResponse, SynthesizeRequest, SynthesizeResponse, T2SCustomLengthScales, T2SDescription, T2SGetServiceInfoResponse, T2SInference, T2SNormalization, T2sCloudProviderConfig, T2sCloudProviderConfigElevenLabs, T2sCloudProviderConfigGoogle, T2sCloudProviderConfigMicrosoft, T2sCloudServiceAmazon, T2sCloudServiceElevenLabs, T2sCloudServiceGoogle, T2sCloudServiceMicrosoft, T2sPipelineId, TOKEN_PROVIDER, Text2Audio, Text2Mel, Text2SpeechClient, Text2SpeechConfig, UpdateCustomPhonemizerRequest, Vits, VitsTriton, VoiceCloningRequest, VoiceSettings, Wiener, WordTiming, acquireKeycloakTokenSession, authHttpInterceptor, backoffDelayInS, buildBearerValue, buildGrpcWebHost, keycloakSessionRegistryKey, provideOndewoT2sAuth, redactSecret, resolveBearerValue, resolveToken };
 
 //# sourceMappingURL=ondewo-t2s-client-angular.mjs.map

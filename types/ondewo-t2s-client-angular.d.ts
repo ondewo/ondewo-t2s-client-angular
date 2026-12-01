@@ -934,6 +934,9 @@ export declare class StreamingSynthesizeResponse implements GrpcMessage {
   private _config?;
   private _normalizedText;
   private _sampleRate;
+  private _textStartChar;
+  private _textEndChar;
+  private _wordTimings?;
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
    * @param _value initial values object or instance of StreamingSynthesizeResponse to deeply clone from
@@ -955,6 +958,12 @@ export declare class StreamingSynthesizeResponse implements GrpcMessage {
   set normalizedText(value: string);
   get sampleRate(): number;
   set sampleRate(value: number);
+  get textStartChar(): number;
+  set textStartChar(value: number);
+  get textEndChar(): number;
+  set textEndChar(value: number);
+  get wordTimings(): WordTiming[] | undefined;
+  set wordTimings(value: WordTiming[] | undefined);
   /**
    * Serialize message to binary data
    * @param instance message instance
@@ -988,6 +997,9 @@ export declare namespace StreamingSynthesizeResponse {
     config?: RequestConfig.AsObject;
     normalizedText: string;
     sampleRate: number;
+    textStartChar: number;
+    textEndChar: number;
+    wordTimings?: WordTiming.AsObject[];
   }
   /**
    * Protobuf JSON representation for StreamingSynthesizeResponse
@@ -1001,6 +1013,98 @@ export declare namespace StreamingSynthesizeResponse {
     config: RequestConfig.AsProtobufJSON | null;
     normalizedText: string;
     sampleRate: number;
+    textStartChar: number;
+    textEndChar: number;
+    wordTimings: WordTiming.AsProtobufJSON[] | null;
+  }
+}
+/**
+ * Message implementation for ondewo.t2s.WordTiming
+ */
+export declare class WordTiming implements GrpcMessage {
+  static id: string;
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource): WordTiming;
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: WordTiming): void;
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(_instance: WordTiming, _reader: BinaryReader): void;
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(_instance: WordTiming, _writer: BinaryWriter): void;
+  private _word;
+  private _startTimeInS;
+  private _endTimeInS;
+  private _textStartChar;
+  private _textEndChar;
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of WordTiming to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<WordTiming.AsObject>);
+  get word(): string;
+  set word(value: string);
+  get startTimeInS(): number;
+  set startTimeInS(value: number);
+  get endTimeInS(): number;
+  set endTimeInS(value: number);
+  get textStartChar(): number;
+  set textStartChar(value: number);
+  get textEndChar(): number;
+  set textEndChar(value: number);
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary(): any;
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): WordTiming.AsObject;
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON(): WordTiming.AsObject;
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(options?: ToProtobufJSONOptions): WordTiming.AsProtobufJSON;
+}
+export declare namespace WordTiming {
+  /**
+   * Standard JavaScript object representation for WordTiming
+   */
+  interface AsObject {
+    word: string;
+    startTimeInS: number;
+    endTimeInS: number;
+    textStartChar: number;
+    textEndChar: number;
+  }
+  /**
+   * Protobuf JSON representation for WordTiming
+   */
+  interface AsProtobufJSON {
+    word: string;
+    startTimeInS: number;
+    endTimeInS: number;
+    textStartChar: number;
+    textEndChar: number;
   }
 }
 /**
